@@ -1,0 +1,29 @@
+name: Weapon Crit Automation Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  run-automation-tests:
+    # Unreal requires the engine pre-installed, so a self-hosted runner is used.
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Unreal Functional Tests
+        shell: cmd
+        run: |
+          "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "%GITHUB_WORKSPACE%\CritSystemTestDemo.uproject" -ExecCmds="Automation RunTests FT_Weapon_NeverCrit+FT_Weapon_AlwaysCrit+FT_Weapon_CritRateDistribution;Quit" -ReportExportPath="%GITHUB_WORKSPACE%\TestReport" -unattended -nullrhi -nosplash -log
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: TestReport/
